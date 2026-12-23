@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Paper Feed">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161C25" media="(prefers-color-scheme: dark)">
+<title>Paper Feed</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{
+  --bg:#F2F4F8;
+  --surface:#FFFFFF;
+  --surface2:#F7F9FC;
+  --field:#EEF2F7;
+  --line:#DFE5EE;
+  --line-strong:#CBD4E1;
+  --ink:#141922;
+  --muted:#586577;
+  --faint:#8592A4;
+  --primary:#1D5B9E;
+  --primary-soft:rgba(29,91,158,.12);
+  --primary-ink:#FFFFFF;
+  --tier-s:#C93B2B;
+  --tier-s-soft:rgba(201,59,43,.12);
+  --tier-s-line:rgba(201,59,43,.32);
+  --tier-a:#1D5B9E;
+  --tier-a-soft:rgba(29,91,158,.12);
+  --tier-a-line:rgba(29,91,158,.32);
+  --tier-b:#647285;
+  --tier-b-soft:rgba(100,114,133,.12);
+  --tier-b-line:rgba(100,114,133,.28);
+  --ok:#186A42;
+  --ok-soft:rgba(24,106,66,.12);
+  --save:#B8620A;
+  --save-soft:rgba(184,98,10,.14);
+  --save-line:rgba(184,98,10,.42);
+  --shadow:0 1px 2px rgba(16,28,46,.04), 0 8px 22px rgba(16,28,46,.04);
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0E1218;
+  --surface:#161C25;
+  --surface2:#1C2430;
+  --field:#10151D;
+  --line:#273140;
+  --line-strong:#374559;
+  --ink:#EDF1F7;
+  --muted:#9AA7B8;
+  --faint:#6D7A8D;
+  --primary:#6CA6E8;
+  --primary-soft:rgba(108,166,232,.16);
+  --primary-ink:#0B131E;
+  --tier-s:#F07365;
+  --tier-s-soft:rgba(240,115,101,.16);
+  --tier-s-line:rgba(240,115,101,.38);
+  --tier-a:#6CA6E8;
+  --tier-a-soft:rgba(108,166,232,.16);
+  --tier-a-line:rgba(108,166,232,.38);
+  --tier-b:#96A3B5;
+  --tier-b-soft:rgba(150,163,181,.15);
+  --tier-b-line:rgba(150,163,181,.30);
+  --ok:#4DC487;
+  --ok-soft:rgba(77,196,135,.16);
+  --save:#F4A340;
+  --save-soft:rgba(244,163,64,.18);
+  --save-line:rgba(244,163,64,.45);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 26px rgba(0,0,0,.24);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.98)}
+[hidden]{display:none !important}
+
+.shell{
+  max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+}
+
+/* ---- Sticky Top Chrome ---- */
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding-top:max(10px,calc(env(safe-area-inset-top,0px) + 6px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-bottom:10px;
+}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.02em;white-space:nowrap}
+.daynav{display:inline-flex;align-items:center;gap:3px;background:var(--surface2);
+  border:1px solid var(--line);border-radius:999px;padding:2px 4px}
+.daynav button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;
+  width:24px;height:24px;border-radius:50%;padding:0;line-height:1}
+.daynav button:disabled{opacity:.3;cursor:default}
+.daynav span{font-size:12px;font-weight:700;color:var(--ink);padding:0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.topactions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.syncpill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:11.5px;font-weight:600}
+.syncdot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.syncpill.busy .syncdot{background:var(--save)}
+.syncpill.warn{border-color:var(--tier-s-line);color:var(--tier-s);background:var(--tier-s-soft)}
+.syncpill.warn .syncdot{background:var(--tier-s)}
+.iconbtn{height:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:12px;font-weight:700}
+
+/* ---- Stories-style Weighted Progress ---- */
+.progwrap{margin-top:9px}
+.progmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
+.progtext{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proghint{font-size:11.5px;color:var(--muted);flex-shrink:0}
+.segbar{display:flex;align-items:center;gap:4px;height:6px;width:100%}
+.seg{height:6px;border-radius:999px;transition:background-color .25s ease}
+.seg.s-todo{flex:1.5;background:var(--tier-s-soft);border:1px solid var(--tier-s-line)}
+.seg.s-done{flex:1.5;background:var(--tier-s)}
+.seg.a-todo{flex:1;background:var(--tier-a-soft);border:1px solid var(--tier-a-line)}
+.seg.a-done{flex:1;background:var(--tier-a)}
+.seg.b-todo{flex:.75;background:var(--line)}
+.seg.b-done{flex:.75;background:var(--tier-b)}
+
+/* ---- Filter Banner ---- */
+.filterbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--line);font-size:12px
+}
+.filterbar span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filterbar button{border:0;background:transparent;color:var(--primary);font-weight:700;font-size:12px;padding:2px 6px}
+
+/* ---- Connection Settings Card ---- */
+.cfgwrap{padding:12px 12px 0}
+.cfgcard{background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;
+  padding:15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.cfghead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cfghead h2{margin:0;font-size:14px;font-weight:800}
+.cfgcard label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.cfgcard input{width:100%;height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--line-strong);
+  background:var(--field);color:var(--ink);font-size:13.5px}
+.cfgrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-primary{height:40px;padding:0 15px;border-radius:11px;border:0;background:var(--primary);
+  color:var(--primary-ink);font-size:13px;font-weight:700}
+.btn-sub{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12px;font-weight:600}
+.btn-danger{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--tier-s-line);
+  background:var(--tier-s-soft);color:var(--tier-s);font-size:12px;font-weight:700}
+.cfgmsg{font-size:12px;color:var(--muted);line-height:1.45}
+
+/* ---- Feed Cards (5 Thumbnail Elements) ---- */
+.feed{padding:12px;display:flex;flex-direction:column;gap:12px}
+.pcard{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+  transition:opacity .2s ease;
+}
+.pcard.tier-S{border-left:3.5px solid var(--tier-s)}
+.pcard.tier-A{border-left:3.5px solid var(--tier-a)}
+.pcard.tier-B{border-left:3.5px solid var(--line-strong)}
+.pcard.is-read{opacity:.78}
+
+.card-tap{cursor:pointer;display:flex;flex-direction:column;gap:9px}
+.tagrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.udot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0}
+.htag{font-size:12px;font-weight:700;color:var(--primary)}
+.tbadge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;flex-shrink:0}
+.tbadge.S{background:var(--tier-s-soft);color:var(--tier-s);border:1px solid var(--tier-s-line)}
+.tbadge.A{background:var(--tier-a-soft);color:var(--tier-a);border:1px solid var(--tier-a-line)}
+.tbadge.B{background:var(--tier-b-soft);color:var(--tier-b);border:1px solid var(--tier-b-line)}
+
+.ptitle{margin:0;font-size:15.5px;font-weight:700;line-height:1.38;color:var(--ink);letter-spacing:-.01em}
+.card-tap:active .ptitle{color:var(--primary)}
+
+.pmeta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.pmeta .pi{font-weight:700;color:var(--ink)}
+.pmeta .jnl{font-weight:500}
+.pmeta .dt{color:var(--faint);font-variant-numeric:tabular-nums}
+
+.twobox{
+  background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 11px;display:flex;flex-direction:column;gap:8px
+}
+.twoline{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.58}
+.twoline + .twoline{border-top:1px solid var(--line);padding-top:8px}
+.lpill{font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;flex-shrink:0;margin-top:1px}
+.lpill.sum{background:var(--field);color:var(--muted);border:1px solid var(--line)}
+.lpill.con{background:var(--primary-soft);color:var(--primary)}
+.twoline p{margin:0;color:var(--ink)}
+.twoline.con-row p{font-weight:500}
+
+.actrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.actbtn{min-height:38px;padding:0 11px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.actbtn.is-read{color:var(--ok)}
+.actright{display:flex;align-items:center;gap:6px}
+.savebtn{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12px;font-weight:700}
+.savebtn.is-saved{background:var(--save-soft);color:var(--save);border-color:var(--save-line)}
+.readmorebtn{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);color:var(--primary);font-size:12px;font-weight:700}
+
+/* ---- Empty & Completion Cards ---- */
+.emptybox,.donebox{
+  margin:12px;padding:20px 16px;border-radius:16px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow)
+}
+.emptybox{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+.donehead{display:flex;align-items:center;gap:10px}
+.donecheck{width:32px;height:32px;border-radius:50%;background:var(--ok-soft);color:var(--ok);
+  display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.donetitle{font-size:14px;font-weight:800;margin:0}
+.donesub{font-size:12px;color:var(--muted);margin:2px 0 0}
+.donesaved{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.donesaved button{text-align:left;border:0;background:transparent;padding:4px 0;color:var(--ink);
+  font-size:12.5px;font-weight:600;line-height:1.4}
+
+/* ---- Fixed Bottom Thumb Bar ---- */
+.botbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:25;
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,.06)
+}
+.tabs{display:flex;align-items:center;gap:5px;flex:1}
+.tbtn{flex:1;min-height:44px;border-radius:12px;border:0;background:transparent;
+  color:var(--muted);font-size:12.5px;font-weight:700;padding:0 8px}
+.tbtn.active{background:var(--primary);color:var(--primary-ink)}
+.fbtn{min-height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12.5px;font-weight:700;flex-shrink:0}
+
+/* ---- Full-Height In-App 3-Minute Reader ---- */
+.reader-overlay{
+  position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;justify-content:center
+}
+.reader-box{
+  width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;background:var(--bg);
+  border-left:1px solid var(--line);border-right:1px solid var(--line)
+}
+.reader-top{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));flex-shrink:0
+}
+.reader-top-in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 8px}
+.rback{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12.5px;font-weight:700}
+.srcbadge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcbadge.full{background:var(--ok-soft);color:var(--ok)}
+.srcbadge.abs{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.rbar-track{height:3px;width:100%;background:var(--line)}
+.rbar-fill{height:3px;width:0%;background:var(--primary);transition:width .1s linear}
+
+.reader-scroll{flex:1;overflow-y:auto;padding:16px 16px 24px;-webkit-overflow-scrolling:touch}
+.rhead{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.rtitle{font-size:17px;font-weight:800;line-height:1.38;margin:8px 0 6px}
+.rmeta{font-size:12.5px;color:var(--muted)}
+.rmeta strong{color:var(--ink)}
+
+.rsec{margin-bottom:18px}
+.rsec.connect-box{
+  background:var(--primary-soft);border:1px solid var(--tier-a-line);
+  border-radius:14px;padding:13px 14px
+}
+.rsec-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;
+  color:var(--muted);margin:0 0 7px}
+.rsec.connect-box .rsec-h{color:var(--primary)}
+.rnum{width:20px;height:20px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);
+  color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800}
+.rsec.connect-box .rnum{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.rprose p{margin:0 0 10px;font-size:15px;line-height:1.82;color:var(--ink)}
+.rprose p:last-child{margin-bottom:0}
+.reader-large .rprose p{font-size:17px;line-height:1.88}
+
+.term-inline{
+  border-bottom:1.5px dashed var(--primary);font-weight:600;cursor:pointer;padding:0 1px
+}
+.glossary-box{
+  margin-top:18px;padding:13px 14px;border-radius:14px;background:var(--surface);
+  border:1px solid var(--line);display:flex;flex-direction:column;gap:8px
+}
+.glossary-box h3{margin:0;font-size:12px;font-weight:800;color:var(--muted)}
+.gitem{font-size:12.5px;line-height:1.58;color:var(--muted)}
+.gitem strong{color:var(--ink)}
+
+.note-box{
+  margin-top:14px;padding:12px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--line)
+}
+.note-box label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.note-box textarea{width:100%;min-height:64px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line-strong);background:var(--field);color:var(--ink);font-size:13.5px;resize:vertical}
+.note-actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+
+.term-pop{
+  margin:0 12px 8px;padding:12px 13px;border-radius:14px;background:var(--surface);
+  border:2px solid var(--primary);box-shadow:var(--shadow);flex-shrink:0
+}
+.term-pop-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.term-pop-h strong{font-size:12.5px;color:var(--primary)}
+.term-pop-h button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.term-pop p{margin:0;font-size:12.5px;line-height:1.58}
+
+.reader-foot{
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
+}
+.rfoot-right{display:flex;align-items:center;gap:6px}
+.doilink{min-height:42px;padding:0 11px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.nextbtn{min-height:42px;padding:0 14px;border-radius:11px;border:0;
+  background:var(--primary);color:var(--primary-ink);font-size:12.5px;font-weight:700}
+
+/* ---- Bottom Sheet (Filter & Search) ---- */
+.sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.48)}
+.sheet{
+  position:relative;width:100%;max-width:520px;max-height:82vh;overflow-y:auto;
+  background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:14px
+}
+.sheet-h{display:flex;align-items:center;justify-content:space-between}
+.sheet-h strong{font-size:14.5px}
+.sheet input{width:100%;height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line-strong);
+  background:var(--field);color:var(--ink);font-size:14px}
+.chiplist{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12px;font-weight:600}
+.chip.active{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+
+/* ---- Toast ---- */
+.toast{
+  position:fixed;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+  z-index:60;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;
+  font-size:12px;font-weight:700;display:flex;align-items:center;gap:10px;max-width:90%;
+  box-shadow:0 6px 20px rgba(0,0,0,.25)
+}
+.toast button{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:800;font-size:12px;padding:0}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Top Sticky Header -->
+  <header class="topbar">
+    <div class="toprow">
+      <div class="brand">
+        <h1>Paper Feed</h1>
+        <div id="dayNavWrap" class="daynav">
+          <button id="prevDayBtn" type="button" aria-label="前の日">◀</button>
+          <span id="dayLabel">--/--</span>
+          <button id="nextDayBtn" type="button" aria-label="次の日">▶</button>
+        </div>
+      </div>
+      <div class="topactions">
+        <div id="syncPill" class="syncpill"><span class="syncdot"></span><span id="syncText">準備中</span></div>
+        <button id="openCfgBtn" type="button" class="iconbtn" title="接続設定・更新">設定</button>
+      </div>
+    </div>
+
+    <div id="progWrap" class="progwrap">
+      <div class="progmeta">
+        <span id="progText" class="progtext">読み込み中…</span>
+        <button id="autoReadToggleBtn" type="button" class="iconbtn" style="height:24px;font-size:11px;padding:0 8px">自動既読: ON</button>
+      </div>
+      <div id="segBar" class="segbar"></div>
+    </div>
+  </header>
+
+  <!-- Active Filter Indicator -->
+  <div id="filterBar" class="filterbar" hidden>
+    <span id="filterLabel">絞込中</span>
+    <button id="clearFilterBtn" type="button">解除</button>
+  </div>
+
+  <!-- Connection & Sync Settings Card -->
+  <div id="cfgWrap" class="cfgwrap" hidden>
+    <section class="cfgcard">
+      <div class="cfghead">
+        <h2>GAS 接続設定</h2>
+        <button id="closeCfgBtn" type="button" class="btn-sub" style="height:30px">閉じる</button>
+      </div>
+      <div>
+        <label for="cfgUrl">GAS ウェブアプリ URL</label>
+        <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      </div>
+      <div>
+        <label for="cfgToken">シークレットキー（32文字）</label>
+        <input id="cfgToken" type="password" placeholder="setupSecretKey で発行したキー" autocomplete="off">
+      </div>
+      <div class="cfgrow">
+        <button id="saveCfgBtn" type="button" class="btn-primary">接続して同期</button>
+        <button id="pasteCfgBtn" type="button" class="btn-sub">貼り付け</button>
+        <button id="copyCfgBtn" type="button" class="btn-sub" hidden>設定コピー</button>
+        <button id="syncNowBtn" type="button" class="btn-sub" hidden>今すぐ再同期</button>
+      </div>
+      <div class="cfgrow" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px">
+        <span style="font-size:11.5px;color:var(--muted)">論文データは端末の IndexedDB にのみ保持されます</span>
+        <button id="wipeBtn" type="button" class="btn-danger" style="height:32px">端末データ消去</button>
+      </div>
+      <div id="cfgMsg" class="cfgmsg"></div>
+    </section>
+  </div>
+
+  <!-- Feed Stream -->
+  <main id="feedList" class="feed"></main>
+
+  <!-- All Caught Up Banner -->
+  <section id="doneBanner" class="donebox" hidden>
+    <div class="donehead">
+      <span class="donecheck">✓</span>
+      <div>
+        <p id="doneTitle" class="donetitle">この日の朝刊を確認完了しました</p>
+        <p class="donesub">保存した論文は「★ 保存」タブから Mac でもスマホでも開けます。</p>
+      </div>
+    </div>
+    <div id="doneSavedList" class="donesaved" hidden></div>
+  </section>
+
+  <!-- Bottom Thumb Navigation -->
+  <nav class="botbar">
+    <div class="tabs">
+      <button type="button" data-tab="today" class="tbtn active">朝刊 <span id="cntToday">0</span></button>
+      <button type="button" data-tab="all" class="tbtn">直近 <span id="cntAll">0</span></button>
+      <button type="button" data-tab="saved" class="tbtn">★ 保存 <span id="cntSaved">0</span></button>
+    </div>
+    <button id="openFilterBtn" type="button" class="fbtn">絞込</button>
+  </nav>
+</div>
+
+<!-- ============================================================ -->
+<!-- IN-APP 3-MINUTE ARTICLE READER                               -->
+<!-- ============================================================ -->
+<div id="readerOverlay" class="reader-overlay" hidden>
+  <div id="readerBox" class="reader-box">
+    <div class="reader-top">
+      <div class="reader-top-in">
+        <button id="closeReaderBtn" type="button" class="rback">← 一覧へ</button>
+        <span id="readerSrcBadge" class="srcbadge full">本文全文ベース</span>
+        <button id="fontBtn" type="button" class="iconbtn" style="height:34px">文字: 標準</button>
+      </div>
+      <div class="rbar-track"><div id="readerBar" class="rbar-fill"></div></div>
+    </div>
+
+    <div id="readerScroll" class="reader-scroll"></div>
+
+    <div id="termPop" class="term-pop" hidden>
+      <div class="term-pop-h">
+        <strong id="termPopTitle">用語</strong>
+        <button id="closeTermPopBtn" type="button">閉じる ✕</button>
+      </div>
+      <p id="termPopBody"></p>
+    </div>
+
+    <div class="reader-foot">
+      <button id="readerSaveBtn" type="button" class="savebtn" style="min-height:42px">☆ 保存</button>
+      <div class="rfoot-right">
+        <button id="copyDoiBtn" type="button" class="iconbtn" style="height:42px;padding:0 10px">DOIコピー</button>
+        <a id="readerDoiLink" href="#" target="_blank" rel="noopener noreferrer" class="doilink">原著 ↗</a>
+        <button id="readerNextBtn" type="button" class="nextbtn">次の論文へ →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter & Keyword Search Bottom Sheet -->
+<div id="filterSheet" class="sheet-wrap" hidden>
+  <div id="filterBg" class="sheet-bg"></div>
+  <div class="sheet">
+    <div class="sheet-h">
+      <strong>検索・#タグ絞り込み</strong>
+      <button id="closeFilterBtn" type="button" class="btn-sub" style="height:34px">閉じる</button>
+    </div>
+    <div>
+      <input id="searchInput" type="search" placeholder="英語原題・PI名・要約・本文から検索…">
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">重要度</div>
+      <div id="tierChips" class="chiplist"></div>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">#タグ</div>
+      <div id="tagChips" class="chiplist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" hidden>
+  <span id="toastMsg"></span>
+  <button id="toastUndo" type="button" hidden>戻す</button>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var LS_CFG = "paper_feed_cfg_v1";
+  var LS_PREF = "paper_feed_pref_v1";
+  var LS_OUTBOX = "paper_feed_outbox_v1";
+  var IDB_NAME = "paper_feed_idb_v1";
+  var IDB_STORE = "papers";
+  var TIER_ORDER = { S: 0, A: 1, B: 2 };
+
+  var $ = function(id) { return document.getElementById(id); };
+
+  function readJSON(k, fb) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+  }
+
+  var pref = readJSON(LS_PREF, { autoRead: true, largeFont: false });
+  var state = {
+    items: [],
+    days: [],
+    activeDay: "",
+    tab: "today",
+    filterTier: null,
+    filterTag: null,
+    query: "",
+    openId: null,
+    syncing: false,
+    undoFn: null
+  };
+
+  /* ---- IndexedDB Storage (keeps private research content out of Cache Storage) ---- */
+  function openDb() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(e) { resolve(e.target.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function loadCachedPapers() {
+    return openDb().then(function(db) {
+      return new Promise(function(resolve) {
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = function() { resolve(req.result || []); };
+        req.onerror = function() { resolve([]); };
+      });
+    }).catch(function() { return []; });
+  }
+
+  function saveCachedPapers(items) {
+    return openDb().then(function(db) {
+      return new Promise(function(resolve) {
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        var store = tx.objectStore(IDB_STORE);
+        store.clear();
+        for (var i = 0; i < items.length; i++) store.put(items[i]);
+        tx.oncomplete = function() { resolve(true); };
+        tx.onerror = function() { resolve(false); };
+      });
+    }).catch(function() { return false; });
+  }
+
+  function wipeAllLocalData() {
+    try {
+      localStorage.removeItem(LS_CFG);
+      localStorage.removeItem(LS_OUTBOX);
+      if (window.indexedDB) indexedDB.deleteDatabase(IDB_NAME);
+    } catch (_) {}
+  }
+
+  /* ---- Outbox Queue for Offline Read / Save / Note Updates ---- */
+  function getOutbox() { return readJSON(LS_OUTBOX, []); }
+  function setOutbox(arr) { writeJSON(LS_OUTBOX, arr); }
+
+  function queueStateChange(item) {
+    var q = getOutbox();
+    var ts = Date.now();
+    item.stateUpdatedAt = ts;
+    var entry = { id: item.id, read: !!item.read, saved: !!item.saved, note: item.note || "", updatedAt: ts };
+    var hit = false;
+    for (var i = 0; i < q.length; i++) {
+      if (q[i].id === item.id) { q[i] = entry; hit = true; break; }
+    }
+    if (!hit) q.push(entry);
+    setOutbox(q);
+    saveCachedPapers(state.items);
+    scheduleFlush();
+  }
+
+  var flushTimer = null;
+  function scheduleFlush() {
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(function() {
+      if (hasCfg() && navigator.onLine) syncWithServer(true);
+    }, 900);
+  }
+
+  /* ---- GAS API Client ---- */
+  function getCfg() { return readJSON(LS_CFG, null); }
+  function hasCfg() { var c = getCfg(); return !!(c && c.url && c.token); }
+
+  function callGas(payload) {
+    var c = getCfg();
+    if (!c || !c.url || !c.token) return Promise.reject(new Error("NO_CONFIG"));
+    var body = Object.assign({}, payload, { token: c.token });
+    return fetch(c.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      if (!res || !res.ok) {
+        var err = new Error((res && res.error) || "API error");
+        err.code = res && res.code;
+        throw err;
+      }
+      return res;
+    });
+  }
+
+  function setSyncPill(label, mode) {
+    $("syncText").textContent = label;
+    var p = $("syncPill");
+    p.className = "syncpill" + (mode ? " " + mode : "");
+  }
+
+  function fmtTimeNow() {
+    var d = new Date();
+    var hh = ("0" + d.getHours()).slice(-2);
+    var mm = ("0" + d.getMinutes()).slice(-2);
+    return hh + ":" + mm;
+  }
+
+  function mergeServerItems(serverItems) {
+    var pending = {};
+    getOutbox().forEach(function(u) { pending[u.id] = u; });
+
+    var merged = serverItems.map(function(it) {
+      var loc = pending[it.id];
+      if (loc && loc.updatedAt > (it.stateUpdatedAt || 0)) {
+        it.read = loc.read;
+        it.saved = loc.saved;
+        it.note = loc.note;
+        it.stateUpdatedAt = loc.updatedAt;
+      }
+      return it;
+    });
+    applyItems(merged);
+    saveCachedPapers(merged);
+  }
+
+  function syncWithServer(silent) {
+    if (!hasCfg()) {
+      setSyncPill("未接続", "warn");
+      openCfg(true);
+      renderAll();
+      return Promise.resolve(false);
+    }
+    if (state.syncing) return Promise.resolve(false);
+    state.syncing = true;
+    if (!silent) setSyncPill("同期中…", "busy");
+
+    var sentBox = getOutbox();
+    var sentSnapshot = JSON.stringify(sentBox);
+
+    return callGas({ action: "sync", updates: sentBox, days: 21 }).then(function(res) {
+      // Clear only outbox entries that haven't been mutated during flight
+      if (JSON.stringify(getOutbox()) === sentSnapshot) {
+        setOutbox([]);
+      }
+      mergeServerItems(res.items || []);
+      setSyncPill("同期済 " + fmtTimeNow(), "");
+      if (state.openId) {
+        var cur = findItem(state.openId);
+        if (cur) renderReader(cur, true);
+      }
+      return true;
+    }).catch(function(err) {
+      if (err && err.code === "AUTH_FAILED") {
+        setSyncPill("キー不一致", "warn");
+        openCfg(false);
+      } else {
+        var qn = getOutbox().length;
+        setSyncPill(qn > 0 ? ("未送信 " + qn) : "オフライン", "busy");
+      }
+      return false;
+    }).then(function(ok) {
+      state.syncing = false;
+      return ok;
+    });
+  }
+
+  /* ---- Data Normalization & Sorting ---- */
+  function applyItems(arr) {
+    state.items = (arr || []).slice().sort(function(a, b) {
+      if (a.added !== b.added) return String(b.added || "").localeCompare(String(a.added || ""));
+      var ta = TIER_ORDER[a.tier] ?? 2;
+      var tb = TIER_ORDER[b.tier] ?? 2;
+      if (ta !== tb) return ta - tb;
+      return String(a.createdTime || "").localeCompare(String(b.createdTime || ""));
+    });
+
+    var daySet = {};
+    state.items.forEach(function(x) { if (x.added) daySet[x.added] = true; });
+    state.days = Object.keys(daySet).sort().reverse();
+    if (!state.activeDay || daySet[state.activeDay] !== true) {
+      state.activeDay = state.days[0] || "";
+    }
+    renderAll();
+  }
+
+  function findItem(id) {
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === id) return state.items[i];
+    }
+    return null;
+  }
+
+  function getDayItems() {
+    if (!state.activeDay) return [];
+    return state.items.filter(function(x) { return x.added === state.activeDay; });
+  }
+
+  function matchesQuery(item, q) {
+    if (!q) return true;
+    var hay = [
+      item.title, item.pi, item.journal, item.summary1, item.connect1,
+      (item.tags || []).join(" "), item.note || "",
+      item.brief ? (item.brief.bg + " " + item.brief.results + " " + item.brief.connect) : ""
+    ].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function getVisibleItems() {
+    var list = state.items;
+    if (state.tab === "today") {
+      list = getDayItems();
+    } else if (state.tab === "saved") {
+      list = list.filter(function(x) { return !!x.saved; });
+    }
+    if (state.filterTier) {
+      list = list.filter(function(x) { return x.tier === state.filterTier; });
+    }
+    if (state.filterTag) {
+      list = list.filter(function(x) { return (x.tags || []).indexOf(state.filterTag) !== -1; });
+    }
+    var q = state.query.trim().toLowerCase();
+    if (q) {
+      list = list.filter(function(x) { return matchesQuery(x, q); });
+    }
+    return list;
+  }
+
+  /* ---- Toast ---- */
+  var toastTimer = null;
+  function showToast(msg, undoFn) {
+    $("toastMsg").textContent = msg;
+    state.undoFn = undoFn || null;
+    $("toastUndo").hidden = !undoFn;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      $("toast").hidden = true;
+      state.undoFn = null;
+    }, 2800);
+  }
+  $("toastUndo").addEventListener("click", function() {
+    if (state.undoFn) {
+      var fn = state.undoFn;
+      state.undoFn = null;
+      $("toast").hidden = true;
+      fn();
+    }
+  });
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtShortDay(ymd) {
+    if (!ymd || ymd.length < 10) return "--/--";
+    return Number(ymd.slice(5, 7)) + "/" + Number(ymd.slice(8, 10));
+  }
+
+  /* ---- Auto-Read Observer (Tier A & B only; Tier S requires explicit tap) ---- */
+  var observer = null;
+  var dwellTimers = {};
+  var dwellReady = {};
+
+  function setupObserver() {
+    if (observer) observer.disconnect();
+    if (!pref.autoRead || !("IntersectionObserver" in window)) return;
+
+    observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var id = entry.target.dataset.id;
+        var tier = entry.target.dataset.tier;
+        if (!id || tier === "S" || state.openId) return;
+        var item = findItem(id);
+        if (!item || item.read) return;
+
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          if (!dwellTimers[id]) {
+            dwellTimers[id] = setTimeout(function() { dwellReady[id] = true; }, 1500);
+          }
+        } else {
+          if (dwellTimers[id] && !dwellReady[id]) {
+            clearTimeout(dwellTimers[id]);
+            delete dwellTimers[id];
+          }
+          if (dwellReady[id] && entry.boundingClientRect.top < 76) {
+            item.read = true;
+            queueStateChange(item);
+            patchCardReadDOM(item);
+            renderHeaderAndCounts();
+            showToast("スクロール通過で既読にしました", function() {
+              item.read = false;
+              delete dwellReady[id];
+              queueStateChange(item);
+              renderAll();
+            });
+          }
+        }
+      });
+    }, { threshold: [0, 0.55] });
+
+    var cards = document.querySelectorAll(".pcard");
+    for (var i = 0; i < cards.length; i++) observer.observe(cards[i]);
+  }
+
+  function patchCardReadDOM(item) {
+    var el = document.querySelector('.pcard[data-id="' + item.id + '"]');
+    if (!el) return;
+    el.classList.toggle("is-read", !!item.read);
+    var dot = el.querySelector(".udot");
+    if (dot) dot.hidden = !!item.read;
+    var rbtn = el.querySelector('[data-act="read"]');
+    if (rbtn) {
+      rbtn.classList.toggle("is-read", !!item.read);
+      rbtn.textContent = item.read ? "✓ 確認済" : (item.tier === "S" ? "✓ 把握した" : "○ 未読");
+    }
+  }
+
+  /* ---- Rendering ---- */
+  function renderHeaderAndCounts() {
+    var dayItems = getDayItems();
+    var dayIdx = state.days.indexOf(state.activeDay);
+
+    $("dayNavWrap").hidden = (state.tab !== "today" || state.days.length === 0);
+    $("dayLabel").textContent = fmtShortDay(state.activeDay) + " (" + dayItems.length + ")";
+    $("prevDayBtn").disabled = (dayIdx === -1 || dayIdx >= state.days.length - 1);
+    $("nextDayBtn").disabled = (dayIdx <= 0);
+
+    $("progWrap").hidden = (state.tab !== "today" || dayItems.length === 0);
+    if (dayItems.length > 0) {
+      var readCnt = 0, remS = 0, remA = 0, remB = 0;
+      dayItems.forEach(function(x) {
+        if (x.read) readCnt++;
+        else if (x.tier === "S") remS++;
+        else if (x.tier === "A") remA++;
+        else remB++;
+      });
+      var parts = [];
+      if (remS > 0) parts.push("直撃 " + remS);
+      if (remA > 0) parts.push("中核 " + remA);
+      if (remB > 0) parts.push("見出し " + remB);
+      $("progText").textContent = parts.length
+        ? ("残り " + parts.join("・") + "（" + readCnt + "/" + dayItems.length + "）")
+        : (fmtShortDay(state.activeDay) + " の全 " + dayItems.length + " 件 確認済");
+
+      $("segBar").innerHTML = dayItems.map(function(x) {
+        var t = (x.tier === "S" || x.tier === "A") ? x.tier.toLowerCase() : "b";
+        return '<div class="seg ' + t + "-" + (x.read ? "done" : "todo") + '"></div>';
+      }).join("");
+
+      var savedToday = dayItems.filter(function(x) { return !!x.saved; });
+      var allDone = (state.tab === "today" && readCnt === dayItems.length);
+      $("doneBanner").hidden = !allDone;
+      if (allDone) {
+        $("doneTitle").textContent = fmtShortDay(state.activeDay) + " の全 " + dayItems.length + " 件を確認完了（保存 " + savedToday.length + " 件）";
+        var ds = $("doneSavedList");
+        if (savedToday.length > 0) {
+          ds.hidden = false;
+          ds.innerHTML = savedToday.map(function(s) {
+            return '<button type="button" data-open="' + esc(s.id) + '">★ ' + esc(s.title) + "</button>";
+          }).join("");
+        } else {
+          ds.hidden = true;
+        }
+      }
+    } else {
+      $("doneBanner").hidden = true;
+    }
+
+    $("autoReadToggleBtn").textContent = "自動既読: " + (pref.autoRead ? "ON" : "OFF");
+
+    $("cntToday").textContent = dayItems.length;
+    $("cntAll").textContent = state.items.length;
+    $("cntSaved").textContent = state.items.filter(function(x) { return !!x.saved; }).length;
+
+    var tabBtns = document.querySelectorAll(".tbtn");
+    for (var i = 0; i < tabBtns.length; i++) {
+      tabBtns[i].classList.toggle("active", tabBtns[i].dataset.tab === state.tab);
+    }
+
+    if (state.filterTier || state.filterTag || state.query.trim()) {
+      var fp = [];
+      if (state.filterTier) fp.push({ S: "直撃", A: "中核の進展", B: "見出しだけ" }[state.filterTier]);
+      if (state.filterTag) fp.push("#" + state.filterTag);
+      if (state.query.trim()) fp.push("「" + state.query.trim() + "」");
+      $("filterLabel").textContent = "絞込: " + fp.join(" × ");
+      $("filterBar").hidden = false;
+    } else {
+      $("filterBar").hidden = true;
+    }
+  }
+
+  function renderAll() {
+    renderHeaderAndCounts();
+    var box = $("feedList");
+    var list = getVisibleItems();
+
+    if (state.items.length === 0) {
+      box.innerHTML = hasCfg()
+        ? '<div class="emptybox">論文データを取得しています…</div>'
+        : '<div class="emptybox">上の「GAS 接続設定」に URL とシークレットキーを入力すると、新着論文と3分解説が同期されます。</div>';
+      return;
+    }
+    if (list.length === 0) {
+      box.innerHTML = '<div class="emptybox">条件に一致する論文がありません。</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function(item) {
+      var tagsHtml = (item.tags || []).map(function(t) {
+        return '<span class="htag">#' + esc(t) + "</span>";
+      }).join("");
+
+      var metaParts = [];
+      if (item.pi) metaParts.push('<span class="pi">' + esc(item.pi) + "</span>");
+      if (item.journal) metaParts.push('<span class="jnl">' + esc(item.journal) + "</span>");
+      if (state.tab !== "today" && item.added) metaParts.push('<span class="dt">' + esc(fmtShortDay(item.added)) + "</span>");
+
+      var readLabel = item.read ? "✓ 確認済" : (item.tier === "S" ? "✓ 把握した" : "○ 未読");
+      var moreLabel = item.brief ? "3分解説 ›" : "詳細 ›";
+
+      return (
+        '<article class="pcard tier-' + esc(item.tier) + (item.read ? " is-read" : "") + '" data-id="' + esc(item.id) + '" data-tier="' + esc(item.tier) + '">' +
+          '<div class="card-tap" data-act="open" data-id="' + esc(item.id) + '">' +
+            '<div class="tagrow">' +
+              '<div class="tags">' +
+                '<span class="udot"' + (item.read ? " hidden" : "") + "></span>" +
+                tagsHtml +
+              "</div>" +
+              '<span class="tbadge ' + esc(item.tier) + '">' + esc(item.tierLabel || item.tier) + "</span>" +
+            "</div>" +
+            '<h2 class="ptitle">' + esc(item.title) + "</h2>" +
+            '<div class="pmeta">' + metaParts.join('<span>·</span>') + "</div>" +
+            '<div class="twobox">' +
+              '<div class="twoline">' +
+                '<span class="lpill sum">要約</span>' +
+                "<p>" + esc(item.summary1) + "</p>" +
+              "</div>" +
+              '<div class="twoline con-row">' +
+                '<span class="lpill con">接続</span>' +
+                "<p>" + esc(item.connect1) + "</p>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="actrow">' +
+            '<button type="button" class="actbtn' + (item.read ? " is-read" : "") + '" data-act="read" data-id="' + esc(item.id) + '">' + readLabel + "</button>" +
+            '<div class="actright">' +
+              '<button type="button" class="savebtn' + (item.saved ? " is-saved" : "") + '" data-act="save" data-id="' + esc(item.id) + '">' + (item.saved ? "★ 保存済" : "☆ 保存") + "</button>" +
+              '<button type="button" class="readmorebtn" data-act="open" data-id="' + esc(item.id) + '">' + moreLabel + "</button>" +
+            "</div>" +
+          "</div>" +
+        "</article>"
+      );
+    }).join("");
+
+    setupObserver();
+  }
+
+  /* ---- 3-Minute Reader & Automatic Inline Term Highlighting ---- */
+  function highlightTermsInParagraph(text, termsObj) {
+    var safe = esc(text);
+    var keys = Object.keys(termsObj || {}).filter(Boolean).sort(function(a, b) { return b.length - a.length; });
+    if (keys.length === 0) return safe;
+
+    var placeholders = [];
+    keys.forEach(function(rawKey) {
+      var escKey = esc(rawKey);
+      var pos = safe.indexOf(escKey);
+      if (pos !== -1) {
+        var token = "\u0000TERM" + placeholders.length + "\u0000";
+        placeholders.push('<span class="term-inline" data-term="' + escKey + '">' + escKey + "</span>");
+        safe = safe.slice(0, pos) + token + safe.slice(pos + escKey.length);
+      }
+    });
+    for (var i = 0; i < placeholders.length; i++) {
+      safe = safe.replace("\u0000TERM" + i + "\u0000", placeholders[i]);
+    }
+    return safe;
+  }
+
+  function renderParagraphs(blockText, termsObj) {
+    var paras = String(blockText || "").split(/\n{2,}/).map(function(p) { return p.trim(); }).filter(Boolean);
+    return paras.map(function(p) {
+      return "<p>" + highlightTermsInParagraph(p, termsObj) + "</p>";
+    }).join("");
+  }
+
+  function openReader(id) {
+    var item = findItem(id);
+    if (!item) return;
+    state.openId = id;
+    $("termPop").hidden = true;
+
+    if (!item.read) {
+      item.read = true;
+      queueStateChange(item);
+      renderAll();
+    }
+
+    renderReader(item, false);
+    $("readerOverlay").hidden = false;
+    $("readerScroll").scrollTop = 0;
+    $("readerBar").style.width = "0%";
+
+    // Lazy-fetch body if missing and online
+    if (!item.brief && item.sourceType !== "full" && hasCfg() && navigator.onLine) {
+      callGas({ action: "detail", id: item.id }).then(function(res) {
+        if (res.detail && res.detail.hasBody && res.detail.brief) {
+          item.brief = res.detail.brief;
+          item.terms = res.detail.terms || {};
+          if (res.detail.meta && res.detail.meta.sourceLabel) {
+            item.sourceLabel = res.detail.meta.sourceLabel;
+            item.sourceType = res.detail.meta.sourceLabel.indexOf("全文") !== -1 ? "full" : "abstract";
+          }
+          saveCachedPapers(state.items);
+          if (state.openId === item.id) renderReader(item, true);
+        }
+      }).catch(function() {});
+    }
+  }
+
+  function renderReader(item, preserveScroll) {
+    $("readerBox").classList.toggle("reader-large", !!pref.largeFont);
+    $("fontBtn").textContent = pref.largeFont ? "文字: 大" : "文字: 標準";
+
+    var sb = $("readerSrcBadge");
+    sb.textContent = item.sourceLabel || (item.sourceType === "full" ? "本文全文ベース · 約3分" : "公開要旨ベース");
+    sb.className = "srcbadge " + (item.sourceType === "full" ? "full" : "abs");
+
+    var tagsHtml = (item.tags || []).map(function(t) {
+      return '<span class="htag">#' + esc(t) + "</span>";
+    }).join(" ");
+
+    var metaLine = [];
+    if (item.pi) metaLine.push("<strong>" + esc(item.pi) + "</strong>");
+    if (item.journal) metaLine.push(esc(item.journal));
+    if (item.added) metaLine.push(esc(item.added));
+
+    var bodyHtml = "";
+    if (item.brief) {
+      var secs = [
+        { n: "1", t: "背景", body: item.brief.bg, hi: false },
+        { n: "2", t: "内容（結果）", body: item.brief.results, hi: false },
+        { n: "3", t: "新規性・インパクト", body: item.brief.novelty, hi: false },
+        { n: "4", t: "今後の展望（未解決の課題）", body: item.brief.outlook, hi: false },
+        { n: "5", t: "自分の研究との接続", body: item.brief.connect, hi: true }
+      ];
+      bodyHtml = secs.filter(function(s) { return !!s.body; }).map(function(s) {
+        return (
+          '<section class="rsec' + (s.hi ? " connect-box" : "") + '">' +
+            '<h2 class="rsec-h"><span class="rnum">' + s.n + "</span><span>" + esc(s.t) + "</span></h2>" +
+            '<div class="rprose">' + renderParagraphs(s.body, item.terms) + "</div>" +
+          "</section>"
+        );
+      }).join("");
+    } else {
+      bodyHtml =
+        '<section class="rsec">' +
+          '<h2 class="rsec-h"><span class="rnum">1</span><span>論文の主張（Overview）</span></h2>' +
+          '<div class="rprose"><p>' + esc(item.overview || item.summary1) + "</p></div>" +
+        "</section>" +
+        '<section class="rsec connect-box">' +
+          '<h2 class="rsec-h"><span class="rnum">2</span><span>自分の研究との接続（Point）</span></h2>' +
+          '<div class="rprose"><p>' + esc(item.point || item.connect1) + "</p></div>" +
+        "</section>";
+    }
+
+    var termKeys = Object.keys(item.terms || {});
+    var glossaryHtml = "";
+    if (termKeys.length > 0) {
+      glossaryHtml =
+        '<section class="glossary-box">' +
+          "<h3>登場した用語・現象の補足（本文中の点線語をタップでも表示）</h3>" +
+          termKeys.map(function(k) {
+            return '<div class="gitem"><strong>' + esc(k) + "：</strong>" + esc(item.terms[k]) + "</div>";
+          }).join("") +
+        "</section>";
+    }
+
+    var noteHtml =
+      '<section class="note-box">' +
+        '<label for="readerNoteInput">自分のメモ（Mac・スマホ間で同期）</label>' +
+        '<textarea id="readerNoteInput" placeholder="実験への転用案や確認したい図番号など…">' + esc(item.note || "") + "</textarea>" +
+        '<div class="note-actions">' +
+          '<span id="noteStatus" style="font-size:11.5px;color:var(--muted)"></span>' +
+          '<button id="saveNoteBtn" type="button" class="btn-sub" style="height:34px">メモを保存</button>' +
+        "</div>" +
+      "</section>";
+
+    var sc = $("readerScroll");
+    var prevTop = sc.scrollTop;
+    sc.innerHTML =
+      '<div class="rhead">' +
+        '<div class="tagrow"><div class="tags">' + tagsHtml + '</div><span class="tbadge ' + esc(item.tier) + '">' + esc(item.tierLabel || item.tier) + "</span></div>" +
+        '<h1 class="rtitle">' + esc(item.title) + "</h1>" +
+        '<div class="rmeta">' + metaLine.join(" · ") + "</div>" +
+      "</div>" +
+      bodyHtml +
+      glossaryHtml +
+      noteHtml;
+
+    if (preserveScroll) sc.scrollTop = prevTop;
+
+    $("saveNoteBtn").addEventListener("click", function() {
+      item.note = String($("readerNoteInput").value || "").trim();
+      queueStateChange(item);
+      $("noteStatus").textContent = "保存しました";
+      showToast("メモを保存しました");
+    });
+
+    updateReaderFooter(item);
+  }
+
+  function updateReaderFooter(item) {
+    var sb = $("readerSaveBtn");
+    sb.textContent = item.saved ? "★ 保存済" : "☆ 保存";
+    sb.className = "savebtn" + (item.saved ? " is-saved" : "");
+    $("readerDoiLink").href = item.doi || "#";
+
+    var list = getVisibleItems();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === item.id) { idx = i; break; }
+    }
+    var nextItem = (idx !== -1 && idx + 1 < list.length) ? list[idx + 1] : null;
+    var nb = $("readerNextBtn");
+    if (nextItem) {
+      nb.textContent = "次の論文へ →";
+      nb.dataset.nextId = nextItem.id;
+    } else {
+      nb.textContent = "一覧へ完了 ✓";
+      nb.dataset.nextId = "";
+    }
+  }
+
+  function closeReader() {
+    state.openId = null;
+    $("readerOverlay").hidden = true;
+    $("termPop").hidden = true;
+    renderAll();
+  }
+
+  /* ---- Events ---- */
+  $("feedList").addEventListener("click", function(e) {
+    var t = e.target.closest("[data-act]");
+    if (!t) return;
+    var act = t.dataset.act;
+    var id = t.dataset.id;
+    var item = findItem(id);
+    if (!item) return;
+
+    if (act === "open") {
+      openReader(id);
+    } else if (act === "read") {
+      item.read = !item.read;
+      queueStateChange(item);
+      renderAll();
+    } else if (act === "save") {
+      item.saved = !item.saved;
+      if (item.saved) item.read = true;
+      queueStateChange(item);
+      showToast(item.saved ? "保存リストに追加しました" : "保存を解除しました");
+      renderAll();
+    }
+  });
+
+  $("doneSavedList").addEventListener("click", function(e) {
+    var b = e.target.closest("[data-open]");
+    if (b) openReader(b.dataset.open);
+  });
+
+  $("prevDayBtn").addEventListener("click", function() {
+    var idx = state.days.indexOf(state.activeDay);
+    if (idx !== -1 && idx < state.days.length - 1) {
+      state.activeDay = state.days[idx + 1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+  });
+  $("nextDayBtn").addEventListener("click", function() {
+    var idx = state.days.indexOf(state.activeDay);
+    if (idx > 0) {
+      state.activeDay = state.days[idx - 1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+  });
+
+  $("autoReadToggleBtn").addEventListener("click", function() {
+    pref.autoRead = !pref.autoRead;
+    writeJSON(LS_PREF, pref);
+    showToast(pref.autoRead ? "A/B の自動既読を ON にしました（直撃は手動固定）" : "自動既読を OFF にしました");
+    renderAll();
+  });
+
+  document.querySelectorAll(".tbtn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      state.tab = btn.dataset.tab;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    });
+  });
+
+  $("closeReaderBtn").addEventListener("click", closeReader);
+  $("readerScroll").addEventListener("scroll", function(e) {
+    var el = e.target;
+    var max = el.scrollHeight - el.clientHeight;
+    var pct = max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 100;
+    $("readerBar").style.width = pct + "%";
+  });
+
+  $("readerScroll").addEventListener("click", function(e) {
+    var te = e.target.closest(".term-inline");
+    if (!te || !state.openId) return;
+    var item = findItem(state.openId);
+    var key = te.dataset.term;
+    if (!item || !item.terms || !item.terms[key]) return;
+    $("termPopTitle").textContent = key;
+    $("termPopBody").textContent = item.terms[key];
+    $("termPop").hidden = false;
+  });
+  $("closeTermPopBtn").addEventListener("click", function() { $("termPop").hidden = true; });
+
+  $("fontBtn").addEventListener("click", function() {
+    pref.largeFont = !pref.largeFont;
+    writeJSON(LS_PREF, pref);
+    $("readerBox").classList.toggle("reader-large", !!pref.largeFont);
+    $("fontBtn").textContent = pref.largeFont ? "文字: 大" : "文字: 標準";
+  });
+
+  $("readerSaveBtn").addEventListener("click", function() {
+    var item = state.openId ? findItem(state.openId) : null;
+    if (!item) return;
+    item.saved = !item.saved;
+    queueStateChange(item);
+    updateReaderFooter(item);
+    showToast(item.saved ? "保存リストに追加しました" : "保存を解除しました");
+    renderAll();
+  });
+
+  $("copyDoiBtn").addEventListener("click", function() {
+    var item = state.openId ? findItem(state.openId) : null;
+    if (!item || !item.doi || !navigator.clipboard) return;
+    navigator.clipboard.writeText(item.doi).then(function() {
+      showToast("DOI リンクをコピーしました");
+    });
+  });
+
+  $("readerNextBtn").addEventListener("click", function(e) {
+    var nid = e.currentTarget.dataset.nextId;
+    if (nid) openReader(nid);
+    else closeReader();
+  });
+
+  /* ---- Filter Sheet ---- */
+  function renderFilterChips() {
+    var tiers = [
+      { k: "S", l: "直撃 (Tier S)" },
+      { k: "A", l: "中核の進展 (Tier A)" },
+      { k: "B", l: "見出しだけ (Tier B)" }
+    ];
+    $("tierChips").innerHTML = tiers.map(function(t) {
+      return '<button type="button" class="chip' + (state.filterTier === t.k ? " active" : "") + '" data-ftier="' + t.k + '">' + esc(t.l) + "</button>";
+    }).join("");
+
+    var tagMap = {};
+    state.items.forEach(function(x) { (x.tags || []).forEach(function(tg) { tagMap[tg] = true; }); });
+    var tags = Object.keys(tagMap).sort();
+    $("tagChips").innerHTML = tags.map(function(tg) {
+      return '<button type="button" class="chip' + (state.filterTag === tg ? " active" : "") + '" data-ftag="' + esc(tg) + '">#' + esc(tg) + "</button>";
+    }).join("");
+    $("searchInput").value = state.query;
+  }
+
+  $("openFilterBtn").addEventListener("click", function() {
+    renderFilterChips();
+    $("filterSheet").hidden = false;
+  });
+  $("closeFilterBtn").addEventListener("click", function() { $("filterSheet").hidden = true; });
+  $("filterBg").addEventListener("click", function() { $("filterSheet").hidden = true; });
+
+  $("tierChips").addEventListener("click", function(e) {
+    var b = e.target.closest("[data-ftier]");
+    if (!b) return;
+    state.filterTier = (state.filterTier === b.dataset.ftier) ? null : b.dataset.ftier;
+    renderFilterChips();
+    renderAll();
+  });
+  $("tagChips").addEventListener("click", function(e) {
+    var b = e.target.closest("[data-ftag]");
+    if (!b) return;
+    state.filterTag = (state.filterTag === b.dataset.ftag) ? null : b.dataset.ftag;
+    renderFilterChips();
+    renderAll();
+  });
+  $("searchInput").addEventListener("input", function(e) {
+    state.query = e.target.value || "";
+    renderAll();
+  });
+  $("clearFilterBtn").addEventListener("click", function() {
+    state.filterTier = null;
+    state.filterTag = null;
+    state.query = "";
+    renderAll();
+  });
+
+  /* ---- Settings Card ---- */
+  function openCfg(initial) {
+    var c = getCfg() || { url: "", token: "" };
+    $("cfgUrl").value = c.url || "";
+    $("cfgToken").value = c.token || "";
+    $("closeCfgBtn").hidden = !!initial && !hasCfg();
+    $("copyCfgBtn").hidden = !hasCfg();
+    $("syncNowBtn").hidden = !hasCfg();
+    $("cfgMsg").textContent = "";
+    $("cfgWrap").hidden = false;
+  }
+  $("openCfgBtn").addEventListener("click", function() {
+    if (!$("cfgWrap").hidden) { $("cfgWrap").hidden = true; return; }
+    openCfg(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("closeCfgBtn").addEventListener("click", function() { $("cfgWrap").hidden = true; });
+
+  $("saveCfgBtn").addEventListener("click", function() {
+    var u = String($("cfgUrl").value || "").trim();
+    var t = String($("cfgToken").value || "").trim();
+    if (!u || u.indexOf("https://script.google.com/") !== 0) {
+      $("cfgMsg").textContent = "GAS のウェブアプリ URL（https://script.google.com/macros/s/.../exec）を入力してください。";
+      return;
+    }
+    if (!t) {
+      $("cfgMsg").textContent = "シークレットキーを入力してください。";
+      return;
+    }
+    writeJSON(LS_CFG, { url: u, token: t });
+    $("cfgMsg").textContent = "接続を確認しています…";
+    $("saveCfgBtn").disabled = true;
+    syncWithServer(false).then(function(ok) {
+      $("saveCfgBtn").disabled = false;
+      if (ok) {
+        $("cfgWrap").hidden = true;
+        showToast("Notion Paper Feed と同期しました");
+      } else {
+        $("cfgMsg").textContent = "接続できませんでした。URL・シークレットキー・NOTION_TOKEN・デプロイ権限（「全員」）を確認してください。";
+      }
+    });
+  });
+
+  $("copyCfgBtn").addEventListener("click", function() {
+    var c = getCfg();
+    if (!c || !navigator.clipboard) return;
+    navigator.clipboard.writeText(JSON.stringify(c)).then(function() {
+      $("cfgMsg").textContent = "接続設定 JSON をコピーしました（他端末で「貼り付け」を押せます）。";
+    });
+  });
+
+  $("pasteCfgBtn").addEventListener("click", function() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      $("cfgMsg").textContent = "入力欄を長押しして直接貼り付けてください。";
+      return;
+    }
+    navigator.clipboard.readText().then(function(txt) {
+      var t = String(txt || "").trim();
+      try {
+        var obj = JSON.parse(t);
+        if (obj && obj.url && obj.token) {
+          $("cfgUrl").value = String(obj.url).trim();
+          $("cfgToken").value = String(obj.token).trim();
+          $("cfgMsg").textContent = "URL とキーを貼り付けました。「接続して同期」を押してください。";
+          return;
+        }
+      } catch (_) {}
+      if (t.indexOf("https://script.google.com/") === 0) {
+        $("cfgUrl").value = t;
+        $("cfgMsg").textContent = "URL を貼り付けました。";
+      } else if (t) {
+        $("cfgToken").value = t;
+        $("cfgMsg").textContent = "シークレットキーを貼り付けました。";
+      }
+    }).catch(function() {
+      $("cfgMsg").textContent = "入力欄を長押しして貼り付けてください。";
+    });
+  });
+
+  $("syncNowBtn").addEventListener("click", function() {
+    $("cfgWrap").hidden = true;
+    syncWithServer(false);
+  });
+
+  $("wipeBtn").addEventListener("click", function() {
+    wipeAllLocalData();
+    state.items = [];
+    state.days = [];
+    state.activeDay = "";
+    openCfg(true);
+    setSyncPill("消去済", "warn");
+    renderAll();
+    showToast("端末内の接続設定とキャッシュを消去しました");
+  });
+
+  /* ---- Boot ---- */
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(function() {});
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+
+  window.addEventListener("online", function() { if (hasCfg()) syncWithServer(true); });
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible" && hasCfg()) syncWithServer(true);
+  });
+
+  loadCachedPapers().then(function(cached) {
+    if (cached && cached.length > 0) {
+      applyItems(cached);
+    } else {
+      renderAll();
+    }
+    syncWithServer(cached && cached.length > 0);
+  });
+})();
+</script>
+</body>
+</html>
