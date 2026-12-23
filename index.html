@@ -250,8 +250,8 @@ button:active{transform:scale(.98)}
   padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));flex-shrink:0
 }
 .reader-top-in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 12px 8px}
-.rback{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
-  background:var(--surface2);color:var(--ink);font-size:12.5px;font-weight:700}
+.rback{min-height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
 .srcbadge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srcbadge.full{background:var(--ok-soft);color:var(--ok)}
@@ -311,13 +311,13 @@ button:active{transform:scale(.98)}
 .reader-foot{
   background:var(--surface);border-top:1px solid var(--line);
   padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0
 }
 .rfoot-right{display:flex;align-items:center;gap:6px}
-.doilink{min-height:42px;padding:0 11px;border-radius:11px;border:1px solid var(--line);
-  background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;
+.doilink{min-height:42px;padding:0 10px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;
   text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.nextbtn{min-height:42px;padding:0 14px;border-radius:11px;border:0;
+.nextbtn{min-height:42px;padding:0 13px;border-radius:11px;border:0;white-space:nowrap;
   background:var(--primary);color:var(--primary-ink);font-size:12.5px;font-weight:700}
 
 /* ---- Bottom Sheet (Filter & Search) ---- */
@@ -445,7 +445,6 @@ button:active{transform:scale(.98)}
   <div id="readerBox" class="reader-box">
     <div class="reader-top">
       <div class="reader-top-in">
-        <button id="closeReaderBtn" type="button" class="rback">← 一覧へ</button>
         <span id="readerSrcBadge" class="srcbadge full">本文全文ベース</span>
         <button id="fontBtn" type="button" class="iconbtn" style="height:34px">文字: 標準</button>
       </div>
@@ -463,9 +462,9 @@ button:active{transform:scale(.98)}
     </div>
 
     <div class="reader-foot">
-      <button id="readerSaveBtn" type="button" class="savebtn" style="min-height:42px">☆ 保存</button>
+      <button id="closeReaderBtn" type="button" class="rback">← 一覧へ</button>
       <div class="rfoot-right">
-        <button id="copyDoiBtn" type="button" class="iconbtn" style="height:42px;padding:0 10px">DOIコピー</button>
+        <button id="readerSaveBtn" type="button" class="savebtn" style="min-height:42px;white-space:nowrap">☆ 保存</button>
         <a id="readerDoiLink" href="#" target="_blank" rel="noopener noreferrer" class="doilink">原著 ↗</a>
         <button id="readerNextBtn" type="button" class="nextbtn">次の論文へ →</button>
       </div>
@@ -1279,14 +1278,6 @@ button:active{transform:scale(.98)}
     updateReaderFooter(item);
     showToast(item.saved ? "保存リストに追加しました" : "保存を解除しました");
     renderAll();
-  });
-
-  $("copyDoiBtn").addEventListener("click", function() {
-    var item = state.openId ? findItem(state.openId) : null;
-    if (!item || !item.doi || !navigator.clipboard) return;
-    navigator.clipboard.writeText(item.doi).then(function() {
-      showToast("DOI リンクをコピーしました");
-    });
   });
 
   $("readerNextBtn").addEventListener("click", function(e) {
